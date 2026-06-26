@@ -1,0 +1,6 @@
+{
+  "name": "NuvAi",
+  "description": "A high-performance chatbot web application.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

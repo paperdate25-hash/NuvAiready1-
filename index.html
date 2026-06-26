@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NuvAi - Chatbot</title>
+    <!-- Google Fonts: Inter and JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <!-- App Stylesheet -->
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="app-container">
+      <!-- Mobile Sidebar Overlay -->
+      <div id="sidebar-overlay" aria-hidden="true"></div>
+
+      <!-- Left Sidebar Panel -->
+      <aside id="sidebar" aria-label="Sidebar">
+        <!-- Top Section -->
+        <div class="sidebar-top">
+          <div class="logo-area">
+            <div class="logo-circle" aria-hidden="true">
+              <!-- SVG Sparkle Icon in Mini -->
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="mini-logo-svg">
+                <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275Z"/>
+              </svg>
+            </div>
+            <span class="app-name">NuvAi</span>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Middle Section: Conversations -->
+        <div class="sidebar-middle">
+          <div class="section-label">CONVERSATIONS</div>
+          <button id="new-chat-btn" aria-label="Start a new conversation">
+            <!-- Plus Icon -->
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="btn-icon">
+              <path d="M5 12h14M12 5v14"/>
+            </svg>
+            New Chat
+          </button>
+
+          <!-- Conversation Search Bar -->
+          <div class="search-container">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="search-icon">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="convo-search-input" placeholder="Search chats..." aria-label="Search conversation history" />
+            <button id="clear-search-btn" style="display: none;" aria-label="Clear search">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+          
+          <!-- Conversation list -->
+          <div id="conversation-list" role="navigation" aria-label="Saved Chats"></div>
+        </div>
+
+        <!-- Bottom Section -->
+        <div class="sidebar-bottom">
+          <div class="divider"></div>
+          
+          <!-- Model Status Card -->
+          <div class="model-status-card">
+            <div class="status-row">
+              <span class="pulse-green-dot" aria-hidden="true"></span>
+              <span class="model-name">minimax-m3</span>
+              <span class="badge-cloud">Cloud</span>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Controls Row -->
+          <div class="bottom-controls-row">
+            <button id="theme-toggle-btn" class="control-icon-btn" aria-label="Toggle visual theme">
+              <!-- Default is light icon, will change in JS -->
+              <svg id="theme-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+              </svg>
+            </button>
+            <button id="clear-history-btn" class="clear-history-text" aria-label="Clear all conversation history">
+              Clear History
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Main Chat Area -->
+      <main id="chat-area">
+        <!-- Top Navbar -->
+        <header id="top-navbar">
+          <div class="navbar-left">
+            <button id="hamburger-btn" aria-label="Open navigation sidebar">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="4" y1="12" x2="20" y2="12"></line>
+                <line x1="4" y1="6" x2="20" y2="6"></line>
+                <line x1="4" y1="18" x2="20" y2="18"></line>
+              </svg>
+            </button>
+            <h1 id="convo-title" contenteditable="true" aria-label="Double-click to edit conversation title" title="Double click to rename">New Conversation</h1>
+          </div>
+          
+          <div class="navbar-right">
+            <div id="token-badge" aria-label="Token usage counter">0 tokens</div>
+            <button id="export-btn" aria-label="Export conversation to text file">
+              <!-- Download SVG -->
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="btn-icon">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              Export
+            </button>
+          </div>
+        </header>
+
+        <!-- Message logs window -->
+        <div id="messages-container" role="log" aria-live="polite">
+          <!-- Welcome Screen (visible when chat is empty) -->
+          <div id="welcome-screen">
+            <div class="welcome-icon" aria-hidden="true">
+              <!-- SVG Sparkle Icon -->
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="sparkle-svg">
+                <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275Z"/>
+              </svg>
+            </div>
+            <h2 class="welcome-heading">How can I help you today?</h2>
+            <p class="welcome-subtext">Ask me anything.</p>
+
+            <!-- Suggestion Chips Grid -->
+            <div class="suggestion-grid" role="group" aria-label="Suggested topics">
+              <button class="suggestion-chip" data-prompt="Explain quantum computing simply">Explain quantum computing simply</button>
+              <button class="suggestion-chip" data-prompt="Write a Python bubble sort function">Write a Python bubble sort function</button>
+              <button class="suggestion-chip" data-prompt="Give me 5 creative startup name ideas">Give me 5 creative startup name ideas</button>
+              <button class="suggestion-chip" data-prompt="What is the difference between TCP and UDP?">What is the difference between TCP and UDP?</button>
+            </div>
+          </div>
+          
+          <!-- Message items will be dynamically injected here -->
+        </div>
+
+        <!-- Input Area Container (sticky bottom) -->
+        <div class="input-container-outer">
+          <div class="input-wrapper">
+            <textarea id="chat-input" rows="1" placeholder="Message NuvAi..." aria-label="Type your message"></textarea>
+            
+            <div class="input-controls-row">
+              <span id="char-counter">0 / 4000</span>
+              <button id="send-btn" aria-label="Send message" disabled>
+                <!-- Send Arrow SVG -->
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="send-icon-svg">
+                  <line x1="22" y1="2" x2="11" y2="13"></line>
+                  <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="disclaimer-text">
+            NuvAi may make mistakes. Always verify important information.
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- App JavaScript -->
+    <script src="app.js" defer></script>
+  </body>
+</html>
